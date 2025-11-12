@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Navbar, Sidebar } from "../components";
+import { Navbar, Sidebar } from ".";
 import { useSidebar } from "../context/SidebarContext"
 import {
   Search,

@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo, type ReactNode } from "react";
 import { Link, useParams } from 'react-router-dom'
 import { Navbar, Sidebar } from "@/components";
 import { useSidebar } from "@/context/SidebarContext";
-import { back2, back3, card1, card2, card3, card4, card5, card6, card7, card8, card9, totalCards, activeCards, disabledCards } from "../assets"
-import { ChevronDown, ChevronLeft, ChevronUp, CircleCheck, CircleX, Eye, EyeOff, MoreVertical, Pause, Search } from "lucide-react";
+import { back2, back3, card1, card2, card3, card4, card5, card6, card7, card8, card9 } from "../assets"
+import { ChevronDown, ChevronLeft, ChevronUp, Eye, EyeOff, MoreVertical, Search } from "lucide-react";
 
 const cardImages = [
   card1,
@@ -118,6 +118,7 @@ const generateCardTransactions = (cardId: string, count: number) => {
   return transactions;
 }
 
+/*
 type Transaction = {
   txnId: string;
   description: string;
@@ -127,6 +128,7 @@ type Transaction = {
   rawAmount: number;
   status: string;
 }
+*/
 
 
 const generateCard = (index: number) => {

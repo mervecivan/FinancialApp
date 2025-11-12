@@ -22,7 +22,7 @@ import SignUpPage from './components/SignUpPage'
 function App() {
   useTheme()
   return (
-    <div className='h-[100vh]' style={{ fontFamily: "quicksand" }}>
+    <div className='h-[100vh] isolate' style={{ fontFamily: "quicksand" }}>
       <Router>
         <Routes>
           <Route path='/' element={<Dashboard />} />

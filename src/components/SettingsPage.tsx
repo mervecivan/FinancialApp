@@ -1,5 +1,5 @@
 import React, { useState, type ChangeEvent } from "react";
-import { Navbar, Sidebar } from "../components";
+import { Navbar, Sidebar } from ".";
 import { useSidebar } from "../context/SidebarContext";
 import pic from '../assets/images/rick.png'
 import {

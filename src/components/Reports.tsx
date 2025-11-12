@@ -1,5 +1,5 @@
 import React from "react";
-import { Navbar, Sidebar } from "../components";
+import { Navbar, Sidebar } from ".";
 import { useSidebar } from "../context/SidebarContext";
 import Chart from "react-apexcharts";
 import type { ApexOptions } from "apexcharts";

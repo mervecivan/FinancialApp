@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, type ChangeEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { Navbar, Sidebar } from "../components";
+import { Navbar, Sidebar } from ".";
 import { useSidebar } from "../context/SidebarContext";
 
 import { XCircle, Check, MessageCircleWarning } from "lucide-react";

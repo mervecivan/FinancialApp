@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Navbar, Sidebar } from "../components";
+import { Navbar, Sidebar } from ".";
 import { useSidebar } from "@/context/SidebarContext";
 import { balance, transfer, accounts } from "../assets"
 import Chart from "react-apexcharts"

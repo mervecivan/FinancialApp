@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs"
 import { Link, useNavigate } from "react-router-dom"
-import { Navbar, Sidebar } from "../components"
+import { Navbar, Sidebar } from "."
 import { useSidebar } from "../context/SidebarContext"
 
 interface Account {

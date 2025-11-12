@@ -6,7 +6,7 @@ import {
     NotificationDropdown,
     SettingsDropdown,
     ProfileDropdown
-} from '../components/index'
+} from './index'
 
 const recentSearches = [
     "Bank transfer failed",
