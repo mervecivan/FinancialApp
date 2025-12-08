@@ -18,6 +18,7 @@ import ErrorPage from './components/ErrorPage'
 import SignInPage from './components/SigninPage'
 import SignInQRPage from './components/SignInQRPage'
 import SignUpPage from './components/SignUpPage'
+import ExchangeTracker from './components/ExchangeTracker'
 
 function App() {
   useTheme()
@@ -32,6 +33,7 @@ function App() {
           <Route path="/TransferAmount" element={<TransferAmount />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/exchange-tracker" element={<ExchangeTracker />} />
           <Route path="/settings" element={<SettingsPage />} />
 
           <Route path='/navbar' element={<Navbar />} />

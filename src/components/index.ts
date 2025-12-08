@@ -8,6 +8,7 @@ export {default as Sidebar} from './Sidebar'
 export {default as Dashboard} from './Dashboard'
 export {default as CardsPage} from './CardsPage'
 export {default as CardDetails} from './CardDetails'
+export {default as ExchangeTracker} from './ExchangeTracker'
 
 export { default as CardAccordion } from "./CardAccordion";
 export * from "./interface";

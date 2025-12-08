@@ -17,6 +17,7 @@ import {
   QrCode,
   MailWarning,
   ChevronDown,
+  TrendingUp,
 } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext"
 
@@ -160,6 +161,17 @@ const Sidebar = ({ isCollapsed }: SidebarProps) => {
               <SidebarItem
                 icon={BellDot}
                 text="Reports"
+                isCollapsed={isCollapsed}
+                isActive={isActive}
+              />
+            )}
+          </NavLink>
+
+          <NavLink onClick={handleNavLinkClick} to="/exchange-tracker" end>
+            {({ isActive }) => (
+              <SidebarItem
+                icon={TrendingUp}
+                text="Exchange Tracker"
                 isCollapsed={isCollapsed}
                 isActive={isActive}
               />
