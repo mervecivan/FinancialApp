@@ -42,41 +42,140 @@ const options: ApexOptions = {
 
 const PIE_COLORS = ["#00E396", "#ff4560"];
 
-type Period = "this_month" | "last_month";
+type Period = "january" | "february" | "march" | "april" | "may" | "june" | "july" | "august" | "september" | "october" | "november" | "december";
 type ChartSeries = { name: string; data: number[] }[];
 type PieData = { name: string; value: number }[];
 
+const monthNames = [
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december"
+] as const;
+
+const monthDisplayNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+
+// Deterministik veri üretimi için basit hash fonksiyonu
+const simpleHash = (str: string): number => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash; // 32bit integer'a çevir
+    }
+    return Math.abs(hash);
+};
+
+// Her ay için farklı veriler oluştur (deterministik)
+const generateMonthlyData = (monthIndex: number): ChartSeries => {
+    const monthName = monthNames[monthIndex];
+    const seed = simpleHash(monthName);
+    const baseIncome = 40 + (monthIndex * 3);
+    const baseExpense = 20 + (monthIndex * 2);
+    
+    // Seed-based pseudo-random değerler
+    const random1 = (seed % 100) / 100;
+    const random2 = ((seed * 7) % 100) / 100;
+    
+    return [
+        { 
+            name: "Income", 
+            data: Array.from({ length: 12 }, (_, i) => {
+                const variation = (simpleHash(`${monthName}-${i}`) % 20) - 10;
+                return Math.round(baseIncome + Math.sin(i * Math.PI / 6) * 15 + (i * 2) + variation);
+            })
+        },
+        { 
+            name: "Expenses", 
+            data: Array.from({ length: 12 }, (_, i) => {
+                const variation = (simpleHash(`${monthName}-exp-${i}`) % 15) - 7;
+                return Math.round(baseExpense + Math.cos(i * Math.PI / 6) * 10 + (i * 1.5) + variation);
+            })
+        },
+    ];
+};
+
+const generateDailyData = (monthIndex: number): ChartSeries => {
+    const monthName = monthNames[monthIndex];
+    const baseIncome = 30 + (monthIndex * 2);
+    const baseExpense = 10 + (monthIndex * 1.5);
+    
+    return [
+        { 
+            name: "Income", 
+            data: Array.from({ length: 7 }, (_, i) => {
+                const variation = (simpleHash(`${monthName}-daily-${i}`) % 30) - 15;
+                return Math.round(baseIncome + Math.sin(i * Math.PI / 3) * 20 + variation);
+            })
+        },
+        { 
+            name: "Expense", 
+            data: Array.from({ length: 7 }, (_, i) => {
+                const variation = (simpleHash(`${monthName}-daily-exp-${i}`) % 20) - 10;
+                return Math.round(baseExpense + Math.cos(i * Math.PI / 3) * 15 + variation);
+            })
+        },
+    ];
+};
+
+const generatePieData = (monthIndex: number): PieData => {
+    const monthName = monthNames[monthIndex];
+    const incomeBase = 3500 + (monthIndex * 200);
+    const expenseBase = 2000 + (monthIndex * 150);
+    
+    const incomeVariation = (simpleHash(`${monthName}-pie-income`) % 500);
+    const expenseVariation = (simpleHash(`${monthName}-pie-expense`) % 300);
+    
+    return [
+        { name: "Income", value: Math.round(incomeBase + incomeVariation) },
+        { name: "Expense", value: Math.round(expenseBase + expenseVariation) }
+    ];
+};
+
 const mockMonthlyData: Record<Period, ChartSeries> = {
-    this_month: [
-        { name: "Income", data: [40, 50, 60, 70, 65, 72, 68, 75, 77, 79, 81, 85] },
-        { name: "Expenses", data: [20, 30, 25, 30, 32, 31, 33, 34, 35, 36, 37, 39] },
-    ],
-    last_month: [
-        { name: "Income", data: [35, 45, 55, 65, 60, 67, 63, 70, 72, 74, 76, 80] },
-        { name: "Expenses", data: [15, 25, 20, 25, 27, 26, 28, 29, 30, 31, 32, 34] },
-    ],
+    january: generateMonthlyData(0),
+    february: generateMonthlyData(1),
+    march: generateMonthlyData(2),
+    april: generateMonthlyData(3),
+    may: generateMonthlyData(4),
+    june: generateMonthlyData(5),
+    july: generateMonthlyData(6),
+    august: generateMonthlyData(7),
+    september: generateMonthlyData(8),
+    october: generateMonthlyData(9),
+    november: generateMonthlyData(10),
+    december: generateMonthlyData(11),
 };
 
 const mockDailyData: Record<Period, ChartSeries> = {
-    this_month: [
-        { name: "Income", data: [31, 40, 28, 51, 42, 109, 100] },
-        { name: "Expense", data: [11, 32, 45, 32, 34, 52, 45] },
-    ],
-    last_month: [
-        { name: "Income", data: [25, 35, 20, 45, 38, 95, 90] },
-        { name: "Expense", data: [8, 28, 40, 28, 30, 48, 40] },
-    ],
+    january: generateDailyData(0),
+    february: generateDailyData(1),
+    march: generateDailyData(2),
+    april: generateDailyData(3),
+    may: generateDailyData(4),
+    june: generateDailyData(5),
+    july: generateDailyData(6),
+    august: generateDailyData(7),
+    september: generateDailyData(8),
+    october: generateDailyData(9),
+    november: generateDailyData(10),
+    december: generateDailyData(11),
 };
 
 const mockPieData: Record<Period, PieData> = {
-    this_month: [
-        { name: "Income", value: 4000 },
-        { name: "Expense", value: 2400 }
-    ],
-    last_month: [
-        { name: "Income", value: 3500 },
-        { name: "Expense", value: 2100 }
-    ],
+    january: generatePieData(0),
+    february: generatePieData(1),
+    march: generatePieData(2),
+    april: generatePieData(3),
+    may: generatePieData(4),
+    june: generatePieData(5),
+    july: generatePieData(6),
+    august: generatePieData(7),
+    september: generatePieData(8),
+    october: generatePieData(9),
+    november: generatePieData(10),
+    december: generatePieData(11),
 };
 
 const stats = [
@@ -102,7 +201,12 @@ const CustomTooltip = ({ active, payload }: any) => {
 const Dashboard: React.FC = () => {
     const { isSidebarOpen, isMobile } = useSidebar();
     
-    const [selectedPeriod, setSelectedPeriod] = useState<Period>("this_month");
+    const getCurrentMonth = (): Period => {
+        const currentMonthIndex = new Date().getMonth();
+        return monthNames[currentMonthIndex];
+    };
+    
+    const [selectedPeriod, setSelectedPeriod] = useState<Period>(getCurrentMonth());
 
     const {
         monthlySeries,
@@ -128,14 +232,17 @@ const Dashboard: React.FC = () => {
                     <h2 className="text-md font-semibold text-gray-700 dark:text-white">{title}</h2>
                     <p className="text-gray-500 dark:text-gray-300 text-sm">{subtitle}</p>
                 </div>
-                <form className="relative w-[120px]">
+                <form className="relative w-[150px]">
                     <select
                         className="w-full px-3 py-2 pr-8 text-sm border border-gray-200 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                         value={selectedPeriod}
                         onChange={handlePeriodChange}
                     >
-                        <option value="this_month">This Month</option>
-                        <option value="last_month">Last Month</option>
+                        {monthNames.map((month, index) => (
+                            <option key={month} value={month}>
+                                {monthDisplayNames[index]}
+                            </option>
+                        ))}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                         <svg className="w-4 h-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor">

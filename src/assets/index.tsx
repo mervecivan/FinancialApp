@@ -17,7 +17,9 @@ export { default as card7 } from "./cards/card7.png";
 export { default as card8 } from "./cards/card8.png";
 export { default as card9 } from "./cards/card9.png";
 
-
 export { default as totalCards } from "./icons/atm-card.png";
 export { default as activeCards } from "./icons/scope-card.png";
 export { default as disabledCards } from "./icons/disabled-card.png";
+
+export { default as gateioLogo } from "./images/gate.io-logo.png";
+export { default as interactiveBrokersLogo } from "./images/interactive-brokers.png";
