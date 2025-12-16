@@ -16,8 +16,6 @@ import {
   totalCards,
   activeCards,
   disabledCards,
-  gateioLogo,
-  interactiveBrokersLogo,
 } from "../assets";
 
 import {
@@ -107,38 +105,6 @@ const cards = [
     cvv: "...",
     backgroundImage: "https://1.imgur.com/kGkSg1v.png",
     logo: "https://i.imgur.com/bbPHJVe.png",
-  },
-];
-
-const apiProviders = [
-  {
-    name: "Binance",
-    status: "Connected",
-    description: "Spot & futures balances, order history, and live prices.",
-    logo: "https://cryptologos.cc/logos/binance-coin-bnb-logo.png",
-    accent: "from-yellow-400/70 via-amber-300/60 to-yellow-500/60",
-  },
-  {
-    name: "Gate.io",
-    status: "Connected",
-    description: "Spot wallets, margin positions, and account snapshots.",
-    logo: gateioLogo,
-    accent: "from-red-400/60 via-pink-400/50 to-orange-400/60",
-  },
-  {
-    name: "Interactive Brokers",
-    status: "Connected",
-    description: "Portfolio, cash, and orders synced from IBKR TWS.",
-    logo: interactiveBrokersLogo,
-    accent: "from-blue-500/60 via-sky-400/50 to-slate-500/60",
-  },
-  {
-    name: "Add New API",
-    status: "Setup",
-    description: "Add a new exchange or broker API key.",
-    logo: "",
-    accent: "from-emerald-400/40 via-green-400/40 to-teal-400/40",
-    isAdd: true,
   },
 ];
 
@@ -390,13 +356,9 @@ const CardsPage = () => {
 
   const itemsPerPage = 10;
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
-  const [isApiModalOpen, setIsApiModalOpen] = useState(false);
   const cardModalRef = useRef<HTMLDivElement | null>(null);
-  const apiModalRef = useRef<HTMLDivElement | null>(null);
   const openCardModal = () => setIsCardModalOpen(true);
   const closeCardModal = () => setIsCardModalOpen(false);
-  const openApiModal = () => setIsApiModalOpen(true);
-  const closeApiModal = () => setIsApiModalOpen(false);
 
   const getStatusStyles = (status: string) => {
     switch (status.toLowerCase()) {
@@ -461,22 +423,16 @@ const CardsPage = () => {
       ) {
         closeCardModal();
       }
-      if (
-        apiModalRef.current &&
-        !apiModalRef.current.contains(event.target as Node)
-      ) {
-        closeApiModal();
-      }
     }
 
-    if (isCardModalOpen || isApiModalOpen) {
+    if (isCardModalOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isCardModalOpen, isApiModalOpen]);
+  }, [isCardModalOpen]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900">
@@ -616,91 +572,6 @@ const CardsPage = () => {
               </div>
             </div>
 
-            <div className="w-full items-center mt-10">
-              <h2 className="text-2xl font-bold text-gray-700 dark:text-white mb-4">
-                API Connections
-              </h2>
-              <div className="w-full items-center">
-                <Carousel
-                  opts={{
-                    align: "start",
-                    loop: true,
-                    dragFree: true,
-                    slidesToScroll: 1,
-                  }}
-                  plugins={[
-                    Autoplay({
-                      delay: 2200,
-                      stopOnInteraction: false,
-                    }),
-                  ]}
-                  className="w-full max-w-5xl"
-                >
-                  <CarouselContent>
-                    {apiProviders.map((provider) => (
-                      <CarouselItem
-                        key={provider.name}
-                        className="basis-full sm:basis-2/3 lg:basis-1/2"
-                      >
-                        <div
-                          className={`relative h-56 rounded-xl overflow-hidden bg-gradient-to-br ${provider.accent} border border-white/30 dark:border-gray-800 shadow-md`}
-                        >
-                          <div className="absolute inset-0 bg-black/30 dark:bg-black/50" />
-                          <div className="relative h-full flex flex-col justify-between p-6 text-white">
-                            <div className="flex items-start justify-between gap-4">
-                              <div>
-                                <p className="text-xs uppercase tracking-widest opacity-80">
-                                  API Provider
-                                </p>
-                                <p className="text-2xl font-semibold">
-                                  {provider.name}
-                                </p>
-                                <p className="text-sm mt-2 opacity-85">
-                                  {provider.description}
-                                </p>
-                              </div>
-                              {provider.logo ? (
-                                <img
-                                  src={provider.logo}
-                                  alt={`${provider.name} logo`}
-                                  className="h-12 w-12 rounded-lg bg-white/80 p-2 object-contain"
-                                />
-                              ) : (
-                                <div className="h-12 w-12 rounded-lg bg-white/20 flex items-center justify-center text-xl font-bold">
-                                  +
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
-                                <span className="text-sm font-medium">
-                                  {provider.status}
-                                </span>
-                              </div>
-                              {provider.isAdd ? (
-                                <button
-                                  onClick={openApiModal}
-                                  className="px-4 py-2 text-sm font-semibold rounded-md bg-white/90 text-emerald-700 hover:bg-white transition"
-                                >
-                                  Add New API
-                                </button>
-                              ) : (
-                                <button className="px-4 py-2 text-sm font-semibold rounded-md bg-white/90 text-slate-800 hover:bg-white transition">
-                                  Manage Connection
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                </Carousel>
-              </div>
-            </div>
-
             {isCardModalOpen && (
               <div className="fixed inset-0 bg-[#000000a2] bg-opacity-10 flex items-center justify-center z-200">
                 <div
@@ -768,67 +639,6 @@ const CardsPage = () => {
                       className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition cursor-pointer"
                     >
                       Add Card
-                    </button>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            {isApiModalOpen && (
-              <div className="fixed inset-0 bg-[#000000a2] bg-opacity-10 flex items-center justify-center z-200">
-                <div
-                  ref={apiModalRef}
-                  className="bg-white dark:bg-gray-900 rounded-lg p-6 w-96 relative shadow-lg animate-fadeIn"
-                >
-                  <button
-                    onClick={closeApiModal}
-                    className="absolute top-2 right-2 text-gray-500 dark:text-gray-300 hover:text-gray-700 text-xl cursor-pointer"
-                  >
-                    <XCircle />
-                  </button>
-                  <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
-                    Add New API
-                  </h2>
-
-                  <form className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                        Provider Name
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Exp. Binance"
-                        className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                        API Key
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="API Key"
-                        className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                        Secret / Passphrase
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="Secret"
-                        className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition cursor-pointer"
-                    >
-                      Save and Connect
                     </button>
                   </form>
                 </div>

@@ -18,10 +18,10 @@ const CardAccordion: React.FC<CardAccordionProps> = ({
         <AccordionItem
           key={card.id}
           value={`card-${card.id}`}
-          className="card-accordion-item dark:bg-gray-800 dark:text-white"
+          className="card-accordion-item bg-white dark:bg-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 rounded-lg"
         >
-          <AccordionTrigger className="card-trigger text-left">
-            <div className="flex items-center gap-5">
+          <AccordionTrigger className="card-trigger flex w-full items-center justify-between gap-4 px-4 py-3 text-left">
+            <div className="flex items-center gap-5 flex-1 min-w-0">
               <img
                 src={card.frontImage}
                 alt={card.cardType}
@@ -37,14 +37,14 @@ const CardAccordion: React.FC<CardAccordionProps> = ({
                 <div className="text-md font-medium text-gray-900 dark:text-white">
                   {card.cardType}
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">
+                <div className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                   **** **** {card.cardNumberEnding}
                 </div>
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusStyles(
+              className={`inline-flex items-center justify-center px-3 py-0.5 rounded-full text-xs font-medium shrink-0 min-w-[110px] text-center ${getStatusStyles(
                 card.status
               )}`}
             >
@@ -53,7 +53,7 @@ const CardAccordion: React.FC<CardAccordionProps> = ({
             </span>
           </AccordionTrigger>
 
-          <AccordionContent className="card-content dark:bg-gray-900">
+          <AccordionContent className="card-content dark:bg-gray-900 px-4 pb-4 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-gray-500 dark:text-gray-400">

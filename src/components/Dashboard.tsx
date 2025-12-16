@@ -5,6 +5,7 @@ import { balance, transfer, accounts } from "../assets"
 import Chart from "react-apexcharts"
 import type { ApexOptions } from "apexcharts";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import "./Dashboard.css";
 
 const incomeExpensesOptions: ApexOptions = {
     chart: { type: "bar" as const, stacked: true, height: 350, toolbar: { show: false } },
@@ -20,8 +21,6 @@ const incomeExpensesOptions: ApexOptions = {
     dataLabels: { enabled: false },
     grid: { borderColor: '#374151', strokeDashArray: 3 }
 }
-
-const categories = incomeExpensesOptions.xaxis?.categories as string[]
 
 const options: ApexOptions = {
     chart: { height: 350, type: "area", toolbar: { show: false } },
@@ -45,6 +44,7 @@ const PIE_COLORS = ["#00E396", "#ff4560"];
 type Period = "january" | "february" | "march" | "april" | "may" | "june" | "july" | "august" | "september" | "october" | "november" | "december";
 type ChartSeries = { name: string; data: number[] }[];
 type PieData = { name: string; value: number }[];
+type BudgetCategory = { name: string; planned: number; actual: number };
 
 const monthNames = [
     "january", "february", "march", "april", "may", "june",
@@ -56,28 +56,35 @@ const monthDisplayNames = [
     "July", "August", "September", "October", "November", "December"
 ];
 
-// Deterministik veri üretimi için basit hash fonksiyonu
+const budgetSummary = {
+    monthlyBudget: 8000,
+    actualSpending: 6450,
+    savingsGoal: 1500,
+};
+
+const budgetCategories: BudgetCategory[] = [
+    { name: "Housing & Bills", planned: 2500, actual: 2400 },
+    { name: "Food & Groceries", planned: 1200, actual: 1350 },
+    { name: "Transportation", planned: 600, actual: 520 },
+    { name: "Shopping", planned: 900, actual: 980 },
+    { name: "Entertainment", planned: 500, actual: 430 },
+    { name: "Other", planned: 1300, actual: 770 },
+];
+
 const simpleHash = (str: string): number => {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
         const char = str.charCodeAt(i);
         hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // 32bit integer'a çevir
+        hash = hash & hash;
     }
     return Math.abs(hash);
 };
 
-// Her ay için farklı veriler oluştur (deterministik)
 const generateMonthlyData = (monthIndex: number): ChartSeries => {
     const monthName = monthNames[monthIndex];
-    const seed = simpleHash(monthName);
     const baseIncome = 40 + (monthIndex * 3);
     const baseExpense = 20 + (monthIndex * 2);
-    
-    // Seed-based pseudo-random değerler
-    const random1 = (seed % 100) / 100;
-    const random2 = ((seed * 7) % 100) / 100;
-    
     return [
         { 
             name: "Income", 
@@ -199,7 +206,7 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 const Dashboard: React.FC = () => {
-    const { isSidebarOpen, isMobile } = useSidebar();
+    const { isSidebarOpen } = useSidebar();
     
     const getCurrentMonth = (): Period => {
         const currentMonthIndex = new Date().getMonth();
@@ -219,6 +226,16 @@ const Dashboard: React.FC = () => {
     }), [selectedPeriod]);
 
     const totalPieValue = pieData.reduce((sum, item) => sum + item.value, 0);
+
+    const totalPlannedBudget = useMemo(
+        () => budgetCategories.reduce((sum, c) => sum + c.planned, 0),
+        []
+    );
+
+    const totalActualSpending = useMemo(
+        () => budgetCategories.reduce((sum, c) => sum + c.actual, 0),
+        []
+    );
 
     const ChartHeader = ({ title, subtitle }: { title: string, subtitle: string }) => {
         
@@ -323,7 +340,7 @@ const Dashboard: React.FC = () => {
                                                 paddingAngle={2}
                                                 dataKey="value"
                                             >
-                                                {pieData.map((entry, index) => (
+                                                {pieData.map((_, index) => (
                                                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} stroke="transparent" />
                                                 ))}
                                             </Pie>
@@ -332,7 +349,7 @@ const Dashboard: React.FC = () => {
                                                 verticalAlign="bottom"
                                                 height={36}
                                                 iconType="circle"
-                                                formatter={(value, entry) => (
+                                                formatter={(value) => (
                                                     <span className="text-gray-700 dark:text-gray-300 font-medium">{value}</span>
                                                 )}
                                             />
@@ -344,6 +361,133 @@ const Dashboard: React.FC = () => {
                                         <p className="text-2xl font-bold text-gray-900 dark:text-white">${(totalPieValue / 1000).toFixed(1)}K</p>
                                     </div>
 
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                            <div className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-xl w-full lg:col-span-2">
+                                <div className="flex items-start justify-between p-5 pb-3">
+                                    <div>
+                                        <h2 className="text-md font-semibold text-gray-700 dark:text-white">
+                                            Budget Management
+                                        </h2>
+                                        <p className="text-gray-500 dark:text-gray-300 text-sm">
+                                            Track how much of your monthly budget is already used.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="px-5 pb-5 space-y-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-gray-50 dark:bg-gray-900/60 rounded-lg p-4">
+                                            <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                                                Monthly Budget
+                                            </p>
+                                            <p className="text-xl font-bold text-gray-900 dark:text-white">
+                                                ${budgetSummary.monthlyBudget.toLocaleString()}
+                                            </p>
+                                        </div>
+                                        <div className="bg-gray-50 dark:bg-gray-900/60 rounded-lg p-4">
+                                            <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                                                Actual Spending
+                                            </p>
+                                            <p className="text-xl font-bold text-gray-900 dark:text-white">
+                                                ${totalActualSpending.toLocaleString()}
+                                            </p>
+                                        </div>
+                                        <div className="bg-gray-50 dark:bg-gray-900/60 rounded-lg p-4">
+                                            <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                                                Savings Goal
+                                            </p>
+                                            <p className="text-xl font-bold text-gray-900 dark:text-white">
+                                                ${budgetSummary.savingsGoal.toLocaleString()}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex items-center justify-between mb-1">
+                                            <p className="text-sm text-gray-600 dark:text-gray-300">
+                                                Overall budget usage
+                                            </p>
+                                            <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                                                {Math.min(
+                                                    100,
+                                                    Math.round((totalActualSpending / totalPlannedBudget) * 100)
+                                                )}
+                                                %
+                                            </p>
+                                        </div>
+                                        <div className="w-full bg-gray-200 dark:bg-gray-800 budget-progress-bar">
+                                            <div
+                                                className="budget-progress-inner"
+                                                style={{
+                                                    width: `${Math.min(
+                                                        100,
+                                                        Math.round((totalActualSpending / totalPlannedBudget) * 100)
+                                                    )}%`,
+                                                }}
+                                            />
+                                        </div>
+                                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            Planned: ${totalPlannedBudget.toLocaleString()} · Spent: $
+                                            {totalActualSpending.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-xl w-full">
+                                <div className="p-5 pb-3">
+                                    <h2 className="text-md font-semibold text-gray-700 dark:text-white">
+                                        Category Breakdown
+                                    </h2>
+                                    <p className="text-gray-500 dark:text-gray-300 text-sm">
+                                        See where your money goes this month.
+                                    </p>
+                                </div>
+                                <div className="px-5 pb-5 space-y-3 max-h-[320px] overflow-y-auto">
+                                    {budgetCategories.map((cat) => {
+                                        const usedPercent = Math.min(
+                                            130,
+                                            Math.round((cat.actual / cat.planned) * 100)
+                                        );
+                                        const overBudget = cat.actual > cat.planned;
+                                        return (
+                                            <div key={cat.name} className="space-y-1">
+                                                <div className="flex items-center justify-between">
+                                                    <p className="text-sm text-gray-700 dark:text-gray-200">
+                                                        {cat.name}
+                                                    </p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                        ${cat.actual.toLocaleString()} / $
+                                                        {cat.planned.toLocaleString()}
+                                                    </p>
+                                                </div>
+                                                <div className="w-full bg-gray-200 dark:bg-gray-800 budget-category-bar">
+                                                    <div
+                                                        className={
+                                                            overBudget
+                                                                ? "budget-category-inner-red"
+                                                                : "budget-category-inner-green"
+                                                        }
+                                                        style={{ width: `${usedPercent}%` }}
+                                                    />
+                                                </div>
+                                                <p
+                                                    className={`text-xs ${
+                                                        overBudget
+                                                            ? "text-red-500"
+                                                            : "text-emerald-500"
+                                                    }`}
+                                                >
+                                                    {overBudget
+                                                        ? `${usedPercent}% of budget · Over planned`
+                                                        : `${usedPercent}% of budget`}
+                                                </p>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>

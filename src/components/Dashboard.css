@@ -1,0 +1,31 @@
+.budget-progress-bar {
+  height: 0.75rem;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.budget-progress-inner {
+  height: 100%;
+  border-radius: 9999px;
+  background-image: linear-gradient(to right, #34d399, #22c55e);
+}
+
+.budget-category-bar {
+  height: 0.625rem;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.budget-category-inner-green {
+  height: 100%;
+  border-radius: 9999px;
+  background-image: linear-gradient(to right, #34d399, #22c55e);
+}
+
+.budget-category-inner-red {
+  height: 100%;
+  border-radius: 9999px;
+  background-image: linear-gradient(to right, #fb7185, #ef4444);
+}
+
+
