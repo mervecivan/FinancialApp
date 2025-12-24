@@ -1,11 +1,24 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import { Navbar, Sidebar } from ".";
 import { useSidebar } from "../context/SidebarContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { TrendingUp, TrendingDown, Activity, RefreshCw } from "lucide-react";
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  Activity, 
+  RefreshCw, 
+  X, 
+  Key, 
+  Plus,
+  Search,
+  ExternalLink,
+  ChevronLeft,
+  Settings,
+  Globe,
+  Clock,
+  Layout
+} from "lucide-react";
 import Chart from "react-apexcharts";
-import { Carousel, CarouselContent, CarouselItem } from "./ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
 import { gateioLogo, interactiveBrokersLogo } from "../assets";
 
 interface ExchangeData {
@@ -33,646 +46,355 @@ interface ExchangeInfo {
 const apiProviders = [
   {
     name: "Binance",
-    status: "Connected",
-    description: "Spot & futures balances, order history, and live prices.",
+    status: "Active",
+    description: "Full spot & futures market access with real-time balance syncing.",
     logo: "https://cryptologos.cc/logos/binance-coin-bnb-logo.png",
     accent: "from-yellow-400/70 via-amber-300/60 to-yellow-500/60",
+    lastSync: "2 mins ago",
+    endpoints: 12,
   },
   {
     name: "Gate.io",
-    status: "Connected",
-    description: "Spot wallets, margin positions, and account snapshots.",
+    status: "Active",
+    description: "Access to thousands of altcoins and liquidity pools.",
     logo: gateioLogo,
     accent: "from-red-400/60 via-pink-400/50 to-orange-400/60",
+    lastSync: "15 mins ago",
+    endpoints: 8,
   },
   {
     name: "Interactive Brokers",
-    status: "Connected",
-    description: "Portfolio, cash, and orders synced from IBKR TWS.",
+    status: "Pause",
+    description: "Professional equity trading and portfolio management.",
     logo: interactiveBrokersLogo,
     accent: "from-blue-500/60 via-sky-400/50 to-slate-500/60",
+    lastSync: "Never",
+    endpoints: 4,
   },
 ];
 
 const getBinanceData = (): ExchangeData[] => {
   const basePrice = 45000 + Math.random() * 5000;
   return [
-    {
-      name: "Bitcoin",
-      symbol: "BTC/USDT",
-      price: basePrice,
-      change24h: (Math.random() - 0.5) * 10,
-      volume24h: 2500000000 + Math.random() * 500000000,
-      high24h: basePrice * 1.05,
-      low24h: basePrice * 0.95,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "Ethereum",
-      symbol: "ETH/USDT",
-      price: 2800 + Math.random() * 300,
-      change24h: (Math.random() - 0.5) * 8,
-      volume24h: 1200000000 + Math.random() * 300000000,
-      high24h: 3100,
-      low24h: 2700,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "BNB",
-      symbol: "BNB/USDT",
-      price: 350 + Math.random() * 50,
-      change24h: (Math.random() - 0.5) * 6,
-      volume24h: 500000000 + Math.random() * 100000000,
-      high24h: 400,
-      low24h: 320,
-      status: "online",
-      lastUpdate: new Date(),
-    },
+    { name: "Bitcoin", symbol: "BTC/USDT", price: basePrice, change24h: 2.4, volume24h: 2500000000, high24h: 48000, low24h: 44000, status: "online", lastUpdate: new Date() },
+    { name: "Ethereum", symbol: "ETH/USDT", price: 2800, change24h: -1.2, volume24h: 1200000000, high24h: 3100, low24h: 2700, status: "online", lastUpdate: new Date() },
   ];
 };
 
 const getGateIOData = (): ExchangeData[] => {
   const basePrice = 44800 + Math.random() * 4000;
   return [
-    {
-      name: "Bitcoin",
-      symbol: "BTC/USDT",
-      price: basePrice,
-      change24h: (Math.random() - 0.5) * 9,
-      volume24h: 1800000000 + Math.random() * 400000000,
-      high24h: basePrice * 1.04,
-      low24h: basePrice * 0.96,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "Ethereum",
-      symbol: "ETH/USDT",
-      price: 2750 + Math.random() * 250,
-      change24h: (Math.random() - 0.5) * 7,
-      volume24h: 900000000 + Math.random() * 200000000,
-      high24h: 3000,
-      low24h: 2650,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "Solana",
-      symbol: "SOL/USDT",
-      price: 120 + Math.random() * 20,
-      change24h: (Math.random() - 0.5) * 12,
-      volume24h: 300000000 + Math.random() * 80000000,
-      high24h: 140,
-      low24h: 110,
-      status: "online",
-      lastUpdate: new Date(),
-    },
+    { name: "Bitcoin", symbol: "BTC/USDT", price: basePrice, change24h: 1.8, volume24h: 1800000000, high24h: 47500, low24h: 44200, status: "online", lastUpdate: new Date() },
   ];
 };
 
-const getIBData = (): ExchangeData[] => {
-  return [
-    {
-      name: "Apple Inc.",
-      symbol: "AAPL",
-      price: 175.50 + Math.random() * 5,
-      change24h: (Math.random() - 0.5) * 3,
-      volume24h: 45000000 + Math.random() * 10000000,
-      high24h: 180,
-      low24h: 173,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "Microsoft Corp.",
-      symbol: "MSFT",
-      price: 380.25 + Math.random() * 10,
-      change24h: (Math.random() - 0.5) * 4,
-      volume24h: 25000000 + Math.random() * 8000000,
-      high24h: 390,
-      low24h: 375,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-    {
-      name: "Tesla Inc.",
-      symbol: "TSLA",
-      price: 245.80 + Math.random() * 15,
-      change24h: (Math.random() - 0.5) * 8,
-      volume24h: 60000000 + Math.random() * 15000000,
-      high24h: 260,
-      low24h: 235,
-      status: "online",
-      lastUpdate: new Date(),
-    },
-  ];
-};
+const getIBData = (): ExchangeData[] => [
+  { name: "Apple Inc.", symbol: "AAPL", price: 175.50, change24h: 0.45, volume24h: 45000000, high24h: 180, low24h: 173, status: "online", lastUpdate: new Date() },
+];
 
-const generateHistoricalData = (basePrice: number, count: number = 24): number[] => {
-  return Array.from({ length: count }, () => {
-    const variation = (Math.random() - 0.5) * 0.05;
-    return basePrice * (1 + variation);
-  });
-};
+const generateHistoricalData = (basePrice: number) => Array.from({ length: 24 }, () => basePrice * (0.95 + Math.random() * 0.1));
 
 const ExchangeTracker: React.FC = () => {
   const { isSidebarOpen, isMobile } = useSidebar();
   const [activeTab, setActiveTab] = useState("binance");
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [exchanges, setExchanges] = useState<ExchangeInfo[]>([
-    {
-      id: "binance",
-      name: "Binance",
-      logo: "🔷",
-      website: "https://www.binance.com",
-      data: getBinanceData(),
-      historicalData: generateHistoricalData(45000),
-      totalBalanceUSD: 125000.5,
-    },
-    {
-      id: "gateio",
-      name: "Gate.io",
-      logo: "🔶",
-      website: "https://www.gate.io",
-      data: getGateIOData(),
-      historicalData: generateHistoricalData(44800),
-      totalBalanceUSD: 98000.25,
-    },
-    {
-      id: "ib",
-      name: "Interactive Brokers",
-      logo: "📊",
-      website: "https://www.interactivebrokers.com",
-      data: getIBData(),
-      historicalData: generateHistoricalData(175),
-      totalBalanceUSD: 60500.9,
-    },
-  ]);
   const [isApiModalOpen, setIsApiModalOpen] = useState(false);
-  const apiModalRef = useRef<HTMLDivElement | null>(null);
-  const openApiModal = () => setIsApiModalOpen(true);
-  const closeApiModal = () => setIsApiModalOpen(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedProvider, setSelectedProvider] = useState<typeof apiProviders[0] | null>(null);
+
+  const [exchanges, setExchanges] = useState<ExchangeInfo[]>([
+    { id: "binance", name: "Binance", logo: "🔷", website: "https://www.binance.com", data: getBinanceData(), historicalData: generateHistoricalData(45000), totalBalanceUSD: 125000.5 },
+    { id: "gateio", name: "Gate.io", logo: "🔶", website: "https://www.gate.io", data: getGateIOData(), historicalData: generateHistoricalData(44800), totalBalanceUSD: 98000.25 },
+    { id: "ib", name: "Interactive Brokers", logo: "📊", website: "https://www.interactivebrokers.com", data: getIBData(), historicalData: generateHistoricalData(175), totalBalanceUSD: 60500.9 },
+  ]);
+
+  const filteredProviders = useMemo(() => {
+    return apiProviders.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  }, [searchTerm]);
 
   const refreshData = async () => {
     setIsRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    setExchanges((prev) =>
-      prev.map((exchange) => {
-        let newData: ExchangeData[] = [];
-        if (exchange.id === "binance") {
-          newData = getBinanceData();
-        } else if (exchange.id === "gateio") {
-          newData = getGateIOData();
-        } else if (exchange.id === "ib") {
-          newData = getIBData();
-        }
-        
-        return {
-          ...exchange,
-          data: newData,
-          historicalData: generateHistoricalData(newData[0]?.price || 45000),
-          totalBalanceUSD:
-            exchange.totalBalanceUSD *
-            (0.995 + Math.random() * 0.01),
-        };
-      })
-    );
-    
+    await new Promise((resolve) => setTimeout(resolve, 800));
     setIsRefreshing(false);
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refreshData();
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        apiModalRef.current &&
-        !apiModalRef.current.contains(event.target as Node)
-      ) {
-        closeApiModal();
-      }
-    }
-
-    if (isApiModalOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isApiModalOpen]);
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsApiModalOpen(false);
+  };
 
   const currentExchange = exchanges.find((ex) => ex.id === activeTab);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 font-sans">
       <Sidebar isOpen={isSidebarOpen} isCollapsed={!isSidebarOpen} />
-      <div
-        className={`flex flex-col flex-1 transition-all duration-300 ${
-          isMobile
-            ? "w-full ml-0"
-            : isSidebarOpen
-            ? "ml-[270px] w-[calc(100%-270px)]"
-            : "ml-[85px] w-[calc(100%-85px)]"
-        }`}
-      >
+      
+      <div className={`flex flex-col flex-1 transition-all duration-300 ${isMobile ? "w-full ml-0" : isSidebarOpen ? "ml-[270px] w-[calc(100%-270px)]" : "ml-[85px] w-[calc(100%-85px)]"}`}>
         <Navbar />
+        
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
-          <div className="max-w-[1300px] mx-auto space-y-6">
+          <div className="max-w-[1300px] mx-auto space-y-8">
+            
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {exchanges.map((exchange) => {
-                const providerLogo =
-                  apiProviders.find((p) => p.name === exchange.name)?.logo ?? "";
-
-                return (
-                  <div
-                    key={exchange.id}
-                    className="flex items-center justify-between bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-lg p-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      {providerLogo ? (
-                        <div className="h-10 w-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                          <img
-                            src={providerLogo}
-                            alt={`${exchange.name} logo`}
-                            className="h-7 w-7 object-contain"
-                          />
-                        </div>
-                      ) : (
-                        <div className="text-2xl">{exchange.logo}</div>
-                      )}
-                      <div>
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                          {exchange.name}
-                        </p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          Total Balance (USD)
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-semibold text-gray-800 dark:text-white">
-                        $
-                        {exchange.totalBalanceUSD.toLocaleString("en-US", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
-                      </p>
-                    </div>
+              {exchanges.map((exchange) => (
+                <div key={exchange.id} className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
+                  <div className="text-3xl bg-gray-50 dark:bg-gray-700 p-3 rounded-xl">{exchange.logo}</div>
+                  <div>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-tight">{exchange.name} Portfolio</p>
+                    <p className="text-xl font-bold dark:text-white">${exchange.totalBalanceUSD.toLocaleString()}</p>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
 
-            <div className="w-full items-center">
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
-                API Connections
-              </h2>
-              <div className="flex flex-col md:flex-row justify-start items-start gap-6 w-full">
-                <div className="flex-1">
-                  <Carousel
-                    opts={{
-                      align: "start",
-                      loop: true,
-                      dragFree: true,
-                      slidesToScroll: 1,
-                    }}
-                    plugins={[
-                      Autoplay({
-                        delay: 2200,
-                        stopOnInteraction: false,
-                      }),
-                    ]}
-                    className="w-full"
+            <div className="bg-white dark:bg-gray-800 rounded-3xl border dark:border-gray-700 shadow-sm overflow-hidden">
+              <div className="p-6 border-b dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4">
+                {!selectedProvider ? (
+                  <>
+                    <div>
+                      <h3 className="text-xl font-bold dark:text-white">API Management</h3>
+                      <p className="text-sm text-gray-500">Manage and monitor your connections</p>
+                    </div>
+                    <div className="relative w-full md:w-72">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                      <input 
+                        type="text" 
+                        placeholder="Search provider..."
+                        className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-900 border dark:border-gray-700 rounded-xl outline-none focus:ring-2 focus:ring-green-500 transition dark:text-white"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <button 
+                    onClick={() => setSelectedProvider(null)}
+                    className="flex items-center gap-2 text-gray-500 hover:text-green-500 transition-colors font-bold"
                   >
-                    <CarouselContent>
-                      {apiProviders.map((provider) => (
-                        <CarouselItem
-                          key={provider.name}
-                          className="basis-full sm:basis-2/3 lg:basis-1/2"
-                        >
-                          <div
-                            className={`relative h-56 rounded-xl overflow-hidden bg-gradient-to-br ${provider.accent} border border-white/30 dark:border-gray-800 shadow-md`}
-                          >
-                            <div className="absolute inset-0 bg-black/30 dark:bg-black/50" />
-                            <div className="relative h-full flex flex-col justify-between p-6 text-white">
-                              <div className="flex items-start justify-between gap-4">
-                                <div>
-                                  <p className="text-xs uppercase tracking-widest opacity-80">
-                                    API Provider
-                                  </p>
-                                  <p className="text-2xl font-semibold">
-                                    {provider.name}
-                                  </p>
-                                  <p className="text-sm mt-2 opacity-85">
-                                    {provider.description}
-                                  </p>
-                                </div>
-                                {provider.logo ? (
-                                  <img
-                                    src={provider.logo}
-                                    alt={`${provider.name} logo`}
-                                    className="h-12 w-12 rounded-lg bg-white/80 p-2 object-contain"
-                                  />
-                                ) : (
-                                  <div className="h-12 w-12 rounded-lg bg-white/20 flex items-center justify-center text-xl font-bold">
-                                    +
-                                  </div>
-                                )}
-                              </div>
+                    <ChevronLeft size={20} /> Back to API List
+                  </button>
+                )}
+              </div>
 
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
-                                  <span className="text-sm font-medium">
-                                    {provider.status}
-                                  </span>
-                                </div>
-                                <button className="px-4 py-2 text-sm font-semibold rounded-md bg-white/90 text-slate-800 hover:bg-white transition">
-                                  Manage Connection
-                                </button>
-                              </div>
+              <div className="p-6">
+                {!selectedProvider ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredProviders.map((provider) => (
+                      <div key={provider.name} className="group relative bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-6 border dark:border-gray-700 hover:border-green-500/50 transition-all">
+                        <div className="flex justify-between items-start mb-4">
+                          <img src={provider.logo} className="w-12 h-12 rounded-xl bg-white p-2 shadow-sm" alt="" />
+                          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${provider.status === "Active" ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"}`}>
+                            {provider.status}
+                          </span>
+                        </div>
+                        <h4 className="text-lg font-bold dark:text-white mb-2">{provider.name}</h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 line-clamp-2">{provider.description}</p>
+                        <button 
+                          onClick={() => setSelectedProvider(provider)}
+                          className="w-full py-2.5 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-xl text-sm font-bold dark:text-white hover:bg-green-500 hover:text-white hover:border-green-500 transition-all"
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    ))}
+                    <div 
+                      onClick={() => setIsApiModalOpen(true)}
+                      className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl flex flex-col items-center justify-center p-6 cursor-pointer hover:bg-green-500/5 hover:border-green-500/30 transition-all group"
+                    >
+                      <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-2 group-hover:bg-green-500 group-hover:text-white transition-colors">
+                        <Plus size={20} />
+                      </div>
+                      <span className="text-sm font-bold text-gray-500 group-hover:text-green-500">Connect New API</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                      <div className="lg:col-span-2 space-y-6">
+                        <div className="flex items-center gap-6 p-6 bg-gradient-to-br from-green-500/5 to-transparent rounded-3xl border border-green-500/10">
+                          <img src={selectedProvider.logo} className="w-20 h-20 bg-white p-3 rounded-2xl shadow-lg" alt="" />
+                          <div>
+                            <h2 className="text-3xl font-black dark:text-white">{selectedProvider.name}</h2>
+                            <div className="flex gap-4 mt-2">
+                              <span className="flex items-center gap-1.5 text-xs font-bold text-gray-500"><Clock size={14}/> Last Sync: {selectedProvider.lastSync}</span>
                             </div>
                           </div>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                  </Carousel>
-                </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          {[
+                            { label: "Active Endpoints", value: selectedProvider.endpoints, icon: <Globe size={18}/> },
+                            { label: "Stability Score", value: "99.9%", icon: <Activity size={18}/> }
+                          ].map((stat, i) => (
+                            <div key={i} className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border dark:border-gray-700">
+                              <div className="text-green-500 mb-2">{stat.icon}</div>
+                              <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">{stat.label}</p>
+                              <p className="text-xl font-bold dark:text-white">{stat.value}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
 
-                <div className="flex justify-center items-center w-full md:w-auto md:flex-shrink-0">
-                  <div
-                    onClick={openApiModal}
-                    className="flex flex-col justify-center items-center cursor-pointer bg-green-50 dark:bg-gray-800 border border-1 border-gray-300 dark:border-green-700 border border-dashed border-green-300 rounded-xl w-full md:w-96 h-56 space-y-2 shadow-sm dark:shadow-lg transition"
-                  >
-                    <div className="bg-green-500 text-white rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold">
-                      +
+                      <div className="space-y-4">
+                        <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl border dark:border-gray-700 shadow-sm">
+                          <h4 className="font-bold dark:text-white mb-6">Quick Actions</h4>
+                          <div className="space-y-3">
+                            <button className="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-transform active:scale-95">
+                              <Settings size={18} /> API Configuration
+                            </button>
+                            <button className="w-full py-3 border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl font-bold dark:text-white flex items-center justify-center gap-2 transition-colors">
+                              <RefreshCw size={18} /> Test Connection
+                            </button>
+                            <button className="w-full py-3 text-red-500 hover:bg-red-500/5 rounded-xl font-bold transition-colors">
+                              Disconnect API
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-gray-700 dark:text-white font-semibold">
-                      Add New API
-                    </p>
-                    <p className="text-green-500 font-semibold">Add Now</p>
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                  <Activity className="text-green-500" size={32} />
-                  Exchange Tracker
-                </h1>
-                <p className="text-gray-500 dark:text-gray-400 mt-1">
-                  Track real-time prices from Binance, Gate.io, and Interactive Brokers
-                </p>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                  <Activity className="text-green-500" size={28} /> Market Stats
+                </h2>
+                <button onClick={refreshData} disabled={isRefreshing} className="flex items-center gap-2 px-6 py-2 bg-green-500 text-white rounded-xl font-bold shadow-lg shadow-green-500/20 active:scale-95 transition-all">
+                  <RefreshCw className={isRefreshing ? "animate-spin" : ""} size={18} /> Update Prices
+                </button>
               </div>
-              <button
-                onClick={refreshData}
-                disabled={isRefreshing}
-                className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
-                />
-                {isRefreshing ? "Refreshing..." : "Refresh"}
-              </button>
+
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-3 dark:bg-gray-800 p-1 rounded-2xl h-12">
+                  <TabsTrigger value="binance" className="rounded-xl font-bold">Binance</TabsTrigger>
+                  <TabsTrigger value="gateio" className="rounded-xl font-bold">Gate.io</TabsTrigger>
+                  <TabsTrigger value="ib" className="rounded-xl font-bold">IBKR</TabsTrigger>
+                </TabsList>
+                {currentExchange && (
+                  <TabsContent value={activeTab} className="mt-6">
+                    <ExchangeContent exchange={currentExchange} />
+                  </TabsContent>
+                )}
+              </Tabs>
             </div>
-
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 bg-white dark:bg-gray-900 dark:border dark:border-gray-800">
-                <TabsTrigger
-                  value="binance"
-                  className="data-[state=active]:bg-green-500 data-[state=active]:text-white flex items-center justify-center gap-2"
-                >
-                  <img
-                    src="https://cryptologos.cc/logos/binance-coin-bnb-logo.png"
-                    alt="Binance logo"
-                    className="h-5 w-5 object-contain"
-                  />
-                  <span>Binance</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="gateio"
-                  className="data-[state=active]:bg-green-500 data-[state=active]:text-white flex items-center justify-center gap-2"
-                >
-                  <img
-                    src={gateioLogo}
-                    alt="Gate.io logo"
-                    className="h-5 w-5 object-contain"
-                  />
-                  <span>Gate.io</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="ib"
-                  className="data-[state=active]:bg-green-500 data-[state=active]:text-white flex items-center justify-center gap-2"
-                >
-                  <img
-                    src={interactiveBrokersLogo}
-                    alt="Interactive Brokers logo"
-                    className="h-5 w-5 object-contain"
-                  />
-                  <span>Interactive Brokers</span>
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="binance" className="mt-6">
-                {currentExchange && (
-                  <ExchangeContent exchange={currentExchange} />
-                )}
-              </TabsContent>
-
-              <TabsContent value="gateio" className="mt-6">
-                {currentExchange && (
-                  <ExchangeContent exchange={currentExchange} />
-                )}
-              </TabsContent>
-
-              <TabsContent value="ib" className="mt-6">
-                {currentExchange && (
-                  <ExchangeContent exchange={currentExchange} />
-                )}
-              </TabsContent>
-            </Tabs>
           </div>
         </main>
       </div>
+
+      {isApiModalOpen && (
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 p-4">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-[32px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="px-8 py-6 border-b dark:border-gray-800 flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-500/10 rounded-xl text-green-500">
+                  <Key size={24} />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold dark:text-white">New API Connection</h3>
+                  <p className="text-xs text-gray-500">Configure your exchange integration</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsApiModalOpen(false)}
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-400 hover:text-gray-600"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            <form onSubmit={handleFormSubmit} className="p-8 space-y-6">
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                  <Globe size={16} /> Select Exchange
+                </label>
+                <select className="w-full bg-gray-50 dark:bg-gray-800 border dark:border-gray-700 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-500 transition-all dark:text-white font-medium">
+                  <option value="binance">Binance Exchange</option>
+                  <option value="gateio">Gate.io Exchange</option>
+                  <option value="ib">Interactive Brokers</option>
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                  <Layout size={16} /> Connection Label
+                </label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. My Primary Wallet"
+                  className="w-full bg-gray-50 dark:bg-gray-800 border dark:border-gray-700 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-500 transition-all dark:text-white"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                  <Key size={16} /> API Key
+                </label>
+                <input 
+                  type="text" 
+                  placeholder="Enter your API key"
+                  className="w-full bg-gray-50 dark:bg-gray-800 border dark:border-gray-700 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-500 transition-all dark:text-white font-mono"
+                  required
+                />
+              </div>
+
+              <div className="flex gap-4 pt-4">
+                <button 
+                  type="button"
+                  onClick={() => setIsApiModalOpen(false)}
+                  className="flex-1 py-4 border dark:border-gray-700 rounded-2xl font-bold dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit"
+                  className="flex-1 py-4 bg-green-500 hover:bg-green-600 text-white rounded-2xl font-bold shadow-lg shadow-green-500/20 active:scale-95 transition-all"
+                >
+                  Save Connection
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 const ExchangeContent: React.FC<{ exchange: ExchangeInfo }> = ({ exchange }) => {
   const chartOptions = {
-    chart: {
-      type: "line" as const,
-      height: 300,
-      toolbar: { show: false },
-      zoom: { enabled: false },
-    },
-    stroke: {
-      curve: "smooth" as const,
-      width: 3,
-    },
-    colors: ["#00E396"],
-    xaxis: {
-      categories: exchange.historicalData.map((_, index) => `${index}h`),
-      labels: { style: { colors: '#6B7280' } },
-    },
-    yaxis: {
-      labels: { style: { colors: '#6B7280' } },
-    },
-    grid: {
-      borderColor: '#374151',
-      strokeDashArray: 3,
-    },
-    tooltip: {
-      theme: "dark" as const,
-    },
+    chart: { type: "line" as const, toolbar: { show: false } },
+    stroke: { curve: "smooth" as const, width: 3 },
+    colors: ["#22c55e"],
+    xaxis: { labels: { show: false }, axisBorder: { show: false } },
+    yaxis: { labels: { style: { colors: '#9ca3af' } } },
+    grid: { borderColor: 'rgba(156, 163, 175, 0.1)' },
   };
-
-  const chartSeries = [
-    {
-      name: "Price",
-      data: exchange.historicalData,
-    },
-  ];
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-xl p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="text-4xl">{exchange.logo}</div>
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
-                {exchange.name}
-              </h2>
-              <a
-                href={exchange.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-blue-500 hover:underline"
-              >
-                {exchange.website}
-              </a>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              {exchange.data[0]?.status === "online" ? "Online" : "Offline"}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
-          24h Price Chart
-        </h3>
-        <Chart
-          options={chartOptions}
-          series={chartSeries}
-          type="line"
-          height={300}
-        />
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border dark:border-gray-700">
+        <h3 className="text-lg font-bold mb-4 dark:text-white tracking-tight">Price Performance (24h)</h3>
+        <Chart options={chartOptions} series={[{ name: "Price", data: exchange.historicalData }]} type="line" height={280} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {exchange.data.map((item, index) => (
-          <div
-            key={index}
-            className="bg-white dark:bg-gray-900 shadow-sm dark:shadow-lg dark:border dark:border-gray-800 rounded-xl p-6 hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-center justify-between mb-4">
+        {exchange.data.map((item, idx) => (
+          <div key={idx} className="bg-white dark:bg-gray-800 p-6 rounded-2xl border dark:border-gray-700 hover:shadow-lg transition-all group">
+            <div className="flex justify-between items-start mb-4">
               <div>
-                <h4 className="text-lg font-semibold text-gray-800 dark:text-white">
-                  {item.name}
-                </h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {item.symbol}
-                </p>
+                <h4 className="font-bold dark:text-white group-hover:text-green-500 transition-colors">{item.name}</h4>
+                <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{item.symbol}</p>
               </div>
-              {item.change24h >= 0 ? (
-                <TrendingUp className="text-green-500" size={24} />
-              ) : (
-                <TrendingDown className="text-red-500" size={24} />
-              )}
+              <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-black ${item.change24h >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                {item.change24h >= 0 ? <TrendingUp size={12}/> : <TrendingDown size={12}/>}
+                {Math.abs(item.change24h)}%
+              </span>
             </div>
-
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Price</p>
-                <p className="text-2xl font-bold text-gray-800 dark:text-white">
-                  ${item.price.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span
-                  className={`text-sm font-medium ${
-                    item.change24h >= 0
-                      ? "text-green-500"
-                      : "text-red-500"
-                  }`}
-                >
-                  {item.change24h >= 0 ? "+" : ""}
-                  {item.change24h.toFixed(2)}%
-                </span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  24h
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 pt-3 border-t border-gray-200 dark:border-gray-700">
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">24h High</p>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                    ${item.high24h.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">24h Low</p>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                    ${item.low24h.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <p className="text-xs text-gray-500 dark:text-gray-400">24h Volume</p>
-                <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                  ${item.volume24h.toLocaleString("en-US", {
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 0,
-                  })}
-                </p>
-              </div>
-
-              <div className="pt-2">
-                <p className="text-xs text-gray-400 dark:text-gray-500">
-                  Last update: {item.lastUpdate.toLocaleTimeString()}
-                </p>
-              </div>
-            </div>
+            <p className="text-3xl font-black dark:text-white">${item.price.toLocaleString()}</p>
           </div>
         ))}
       </div>
@@ -681,4 +403,3 @@ const ExchangeContent: React.FC<{ exchange: ExchangeInfo }> = ({ exchange }) => 
 };
 
 export default ExchangeTracker;
-

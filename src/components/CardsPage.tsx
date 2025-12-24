@@ -180,7 +180,7 @@ const generateCardTransactions = (cardId: string, count: number) => {
     const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
     const randomAmount =
       baseAmounts[Math.floor(Math.random() * baseAmounts.length)] *
-      (Math.floor(Math.random() * 10) + 1); 
+      (Math.floor(Math.random() * 10) + 1); // Scale amount
     const isDebit =
       randomType === "Debit" ||
       randomType === "Transfer Out" ||
@@ -355,10 +355,10 @@ const CardsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const itemsPerPage = 10;
-  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
-  const cardModalRef = useRef<HTMLDivElement | null>(null);
-  const openCardModal = () => setIsCardModalOpen(true);
-  const closeCardModal = () => setIsCardModalOpen(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const openModal = () => setIsOpen(true);
+  const closeModal = () => setIsOpen(false);
 
   const getStatusStyles = (status: string) => {
     switch (status.toLowerCase()) {
@@ -418,21 +418,21 @@ const CardsPage = () => {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
-        cardModalRef.current &&
-        !cardModalRef.current.contains(event.target as Node)
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
       ) {
-        closeCardModal();
+        closeModal();
       }
     }
 
-    if (isCardModalOpen) {
+    if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     };
-  }, [isCardModalOpen]);
+  }, [isOpen]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900">
@@ -472,12 +472,9 @@ const CardsPage = () => {
               ))}
             </div>
 
-            <div className="w-full items-center mt-10">
-              <h2 className="text-2xl font-bold text-gray-700 dark:text-white mb-4">
-                Credit Cards
-              </h2>
-              <div className="flex flex-col md:flex-row justify-start items-start gap-6">
-                <div className="flex-1">
+            <div className="w-full items-center">
+              <div className="flex flex-col md:flex-row justify-start items-center gap-6">
+                <div className="w-full items-center mt-10">
                   <Carousel
                     opts={{
                       align: "start",
@@ -491,7 +488,7 @@ const CardsPage = () => {
                         stopOnInteraction: false,
                       }),
                     ]}
-                    className="w-full"
+                    className="w-full max-w-4xl"
                   >
                     <CarouselContent>
                       {cards.map((card, index) => (
@@ -555,9 +552,9 @@ const CardsPage = () => {
                   </Carousel>
                 </div>
 
-                <div className="flex justify-center items-center w-full md:w-auto md:flex-shrink-0">
+                <div className="flex justify-center items-center w-full md:w-auto mt-9">
                   <div
-                    onClick={openCardModal}
+                    onClick={openModal}
                     className="flex flex-col justify-center items-center cursor-pointer bg-green-50 dark:bg-gray-800 border border-1 border-gray-300 dark:border-green-700 border border-dashed border-green-300 rounded-xl w-full md:w-96 h-60 space-y-2 shaow-sm dark:shadow-lg transition"
                   >
                     <div className="bg-green-500 text-white rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold">
@@ -568,144 +565,146 @@ const CardsPage = () => {
                     </p>
                     <p className="text-green-500 font-semibold">Add Now</p>
                   </div>
+
+                  {isOpen && (
+                    <div className="fixed inset-0 bg-[#000000a2] bg-opacity-10 flex items-center justify-center z-200">
+                      <div
+                        ref={modalRef}
+                        className="bg-white dark:bg-gray-900 rounded-lg p-6 w-96 relative shadow-lg animate-fadeIn"
+                      >
+                        <button
+                          onClick={closeModal}
+                          className="absolute top-2 right-2 text-gray-500 dark:text-gray-300 hover:text-gray-700 text-xl cursor-pointer"
+                        >
+                          <XCircle />
+                        </button>
+                        <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
+                          Add Bank Card
+                        </h2>
+
+                        <form className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-white">
+                              Cardholder Name
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g John Doe"
+                              className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-white">
+                              Card Number
+                            </label>
+                            <input
+                              type="number"
+                              placeholder="XXXX XXXX XXXX XXXX"
+                              className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                            />
+                          </div>
+
+                          <div className="flex gap-4">
+                            <div className="w-1/2">
+                              <label className="block text-sm font-medium text-gray-700 dark:text-white">
+                                Expiry
+                              </label>
+                              <input
+                                type="number"
+                                placeholder="MM/YY"
+                                className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                              />
+                            </div>
+                            <div className="w-1/2">
+                              <label className="block text-sm font-medium text-gray-700 dark:text-white">
+                                CVV
+                              </label>
+                              <input
+                                type="number"
+                                placeholder="..."
+                                className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                              />
+                            </div>
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition cursor-pointer"
+                          >
+                            Add Card
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
 
-            {isCardModalOpen && (
-              <div className="fixed inset-0 bg-[#000000a2] bg-opacity-10 flex items-center justify-center z-200">
-                <div
-                  ref={cardModalRef}
-                  className="bg-white dark:bg-gray-900 rounded-lg p-6 w-96 relative shadow-lg animate-fadeIn"
-                >
-                  <button
-                    onClick={closeCardModal}
-                    className="absolute top-2 right-2 text-gray-500 dark:text-gray-300 hover:text-gray-700 text-xl cursor-pointer"
-                  >
-                    <XCircle />
-                  </button>
-                  <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
-                    Add Bank Card
-                  </h2>
+              {/*Cards Table */}
 
-                  <form className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                        Cardholder Name
-                      </label>
+              <div className="mt-5 bg-white shadow-sm p-5 rounded-lg dark:bg-gray-900 dark:shadow-lg dark:border border-gray-800 text-gray-800 text-gray-900 dark:text-gray-100 font-sans">
+                <div className="container mx-auto py-2">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-3 w-full mb-4">
+                    <h1 className="text-2xl font-bold text-center text-gray-700 dark:text-white">
+                      Your Cards
+                    </h1>
+
+                    <div className="relative w-full md:max-w-sm lg:max-w-lg">
                       <input
                         type="text"
-                        placeholder="e.g John Doe"
-                        className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                        placeholder="Search cards by type, number..."
+                        className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-none"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                      <Search
+                        size={18}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500"
                       />
                     </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                        Card Number
-                      </label>
-                      <input
-                        type="number"
-                        placeholder="XXXX XXXX XXXX XXXX"
-                        className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                      />
-                    </div>
-
-                    <div className="flex gap-4">
-                      <div className="w-1/2">
-                        <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                          Expiry
-                        </label>
-                        <input
-                          type="number"
-                          placeholder="MM/YY"
-                          className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                        />
-                      </div>
-                      <div className="w-1/2">
-                        <label className="block text-sm font-medium text-gray-700 dark:text-white">
-                          CVV
-                        </label>
-                        <input
-                          type="number"
-                          placeholder="..."
-                          className="mt-1 block w-full py-2 px-3 dark:text-gray-100 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition cursor-pointer"
-                    >
-                      Add Card
-                    </button>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-5 bg-white shadow-sm p-5 rounded-lg dark:bg-gray-900 dark:shadow-lg dark:border border-gray-800 text-gray-800 text-gray-900 dark:text-gray-100 font-sans">
-              <div className="container mx-auto py-2">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-3 w-full mb-4">
-                  <h1 className="text-2xl font-bold text-center text-gray-700 dark:text-white">
-                    Your Cards
-                  </h1>
-
-                  <div className="relative w-full md:max-w-sm lg:max-w-lg">
-                    <input
-                      type="text"
-                      placeholder="Search cards by type, number..."
-                      className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-none"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    <Search
-                      size={18}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500"
-                    />
                   </div>
-                </div>
 
-                <CardAccordion
-                  currentCards={currentCards}
-                  getStatusStyles={getStatusStyles}
-                  getStatusIcon={getStatusIcon}
-                />
+                  <CardAccordion
+                    currentCards={currentCards}
+                    getStatusStyles={getStatusStyles}
+                    getStatusIcon={getStatusIcon}
+                  />
 
-                {totalPages > 1 && (
-                  <div className="flex justify-center items-center space-x-2 mt-8">
-                    <button
-                      onClick={() => paginate(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      aria-label="Previous page"
-                    >
-                      <ChevronLeft size={20} />
-                    </button>
-                    {Array.from({ length: totalPages }, (_, i) => (
+                  {totalPages > 1 && (
+                    <div className="flex justify-center items-center space-x-2 mt-8">
                       <button
-                        key={i + 1}
-                        onClick={() => paginate(i + 1)}
-                        className={`px-4 py-2 rounded-full font-semibold transition-colors ${
-                          currentPage === i + 1
-                            ? "bg-blue-600 dark:bg-indigo-600 text-white"
-                            : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
-                        }`}
+                        onClick={() => paginate(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Previous page"
                       >
-                        {i + 1}
+                        <ChevronLeft size={20} />
                       </button>
-                    ))}
-                    <button
-                      onClick={() => paginate(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      aria-label="Next page"
-                    >
-                      <ChevronRight size={20} />
-                    </button>
-                  </div>
-                )}
+                      {Array.from({ length: totalPages }, (_, i) => (
+                        <button
+                          key={i + 1}
+                          onClick={() => paginate(i + 1)}
+                          className={`px-4 py-2 rounded-full font-semibold transition-colors ${
+                            currentPage === i + 1
+                              ? "bg-blue-600 dark:bg-indigo-600 text-white"
+                              : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
+                          }`}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                      <button
+                        onClick={() => paginate(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Next page"
+                      >
+                        <ChevronRight size={20} />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
